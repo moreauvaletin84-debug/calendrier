@@ -52,58 +52,8 @@ footer{color:#8fa79a;font-size:.75rem;margin-top:35px}
  <div class="dialog"><div class="day" id="modalDay">CASE 01</div><h2 id="modalTitle">Ton défi du jour</h2><p class="challenge" id="challenge"></p><div class="actions"><button class="action" id="doneBtn">Défi terminé ✓</button><button class="action secondary" id="closeBtn">Fermer</button></div></div>
 </div>
 <script>
-const easy = [
-  "Imagine un nouvel emoji de Noël et dessine-le sur une feuille.",
-  "Trouve 5 objets rouges dans ta chambre.",
-  "Fais une tour avec 5 objets légers et stables.",
-  "Tiens en équilibre sur un pied pendant 10 secondes, près d'un mur si besoin.",
-  "Invente un nom rigolo pour un renne.",
-  "Range une petite partie de ton bureau pendant 2 minutes.",
-  "Fais 10 mouvements de bras comme un bonhomme de neige qui danse.",
-  "Dessine un sapin sans lever ton crayon.",
-  "Trouve 3 objets qui commencent par la lettre C.",
-  "Plie une feuille pour fabriquer un avion en papier.",
-  "Dessine une décoration de Noël imaginaire.",
-  "Récite les mois de l'année à l'envers.",
-  "Mime un film de Noël en 20 secondes.",
-  "Écris un compliment à quelqu'un sur un petit papier.",
-  "Trouve 3 objets qui te font penser à Noël.",
-  "Dessine un bonhomme de neige les yeux fermés.",
-  "Garde un livre posé sur ta tête pendant 5 secondes, debout près de ton lit.",
-  "Invente une poignée de main secrète avec tes doigts.",
-  "Écris une mini-histoire en 3 phrases.",
-  "Trouve 4 objets doux dans ta chambre.",
-  "Fais un petit puzzle ou un jeu pendant 3 minutes.",
-  "Invente une nouvelle tradition de Noël.",
-  "Fais un cœur avec tes mains et prends une photo si tu veux.",
-  "Fredonne une chanson de Noël pendant 20 secondes."
-];
-const hard = [
-"Improviser une publicité de 30 secondes pour une chaussette de Noël.",
-"Faire deviner trois films de Noël en moins d'une minute, sans parler.",
-"Inventer une histoire de Noël avec les mots : pingouin, fusée et fromage.",
-"Faire un dessin de renne les yeux fermés en 45 secondes.",
-"Présenter la météo du pôle Nord comme un journaliste télé.",
-"Faire une déclaration dramatique à une tasse de chocolat chaud.",
-"Créer une chorégraphie de 20 secondes et lui donner un nom.",
-"Raconter une histoire en 5 phrases, chaque phrase doit rimer.",
-"Faire deviner cinq objets uniquement avec des bruitages.",
-"Improviser une chanson de Noël avec trois mots imposés.",
-"Faire un discours de 30 secondes pour devenir chef des lutins.",
-"Inventer un nouveau sport d'hiver et expliquer ses règles.",
-"Faire une imitation de trois personnages de Noël à la suite.",
-"Créer un slogan de 10 mots maximum pour sauver Noël.",
-"Raconter une aventure de renne en parlant très lentement.",
-"Faire un mini sketch où un cadeau refuse d'être emballé.",
-"Décrire un sapin sans utiliser les mots arbre, vert ou Noël.",
-"Inventer une recette de fête avec trois ingrédients imaginaires.",
-"Faire deviner une expression française en mime.",
-"Improviser une interview du Père Noël après sa tournée.",
-"Créer un rap de quatre lignes sur les vacances d'hiver.",
-"Faire un conte de 30 secondes avec un début, un problème et une fin.",
-"Parler pendant 20 secondes sans dire « euh ».",
-"Présenter le meilleur cadeau du monde comme dans une émission de télé-achat."
-];
+const SUPABASE_URL = 'https://ybovypzdtvdervohscsm.supabase.co';
+const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_AgLi0zYXEiMn29T8DxvZpg_H8eRg6u9';
 let mode='easy', selected=1;
 const done=JSON.parse(localStorage.getItem('avent-done')||'{}');
 const calendar=document.getElementById('calendar'),modal=document.getElementById('modal');
@@ -119,7 +69,32 @@ function render(){
  updateProgress();
 }
 function updateProgress(){const n=Array.from({length:24},(_,i)=>done[mode+'-'+(i+1)]?1:0).reduce((a,b)=>a+b,0);document.getElementById('count').textContent=n+' / 24';document.getElementById('bar').style.width=(n/24*100)+'%'}
-function openDay(day){selected=day;document.getElementById('modalDay').textContent='CASE '+String(day).padStart(2,'0')+' · MODE '+(mode==='easy'?'EASY':'HARD');document.getElementById('challenge').textContent=(mode==='easy'?easy:hard)[day-1];document.getElementById('modalTitle').textContent=done[mode+'-'+day]?'Bien joué !':'Ton défi du jour';document.getElementById('doneBtn').textContent=done[mode+'-'+day]?'Déjà terminé ✓':'Défi terminé ✓';modal.classList.add('show')}
+async function openDay(day){
+ selected=day;
+ const requestedMode=mode;
+ const challengeEl=document.getElementById('challenge');
+ const doneBtn=document.getElementById('doneBtn');
+ document.getElementById('modalDay').textContent='CASE '+String(day).padStart(2,'0')+' · MODE '+(requestedMode==='easy'?'EASY':'HARD');
+ document.getElementById('modalTitle').textContent=done[requestedMode+'-'+day]?'Bien joué !':'Ton défi du jour';
+ doneBtn.textContent=done[requestedMode+'-'+day]?'Déjà terminé ✓':'Défi terminé ✓';
+ doneBtn.disabled=true;
+ challengeEl.textContent='Chargement du défi…';
+ modal.classList.add('show');
+ try{
+  const url=SUPABASE_URL+'/functions/v1/get-advent-challenge?mode='+encodeURIComponent(requestedMode)+'&day='+day;
+  const response=await fetch(url,{headers:{apikey:SUPABASE_PUBLISHABLE_KEY}});
+  if(!response.ok) throw new Error('Challenge unavailable');
+  const data=await response.json();
+  if(selected!==day||mode!==requestedMode) return;
+  if(typeof data.challenge!=='string') throw new Error('Invalid challenge response');
+  challengeEl.textContent=data.challenge;
+  doneBtn.disabled=false;
+ }catch(error){
+  if(selected===day&&mode===requestedMode){
+   challengeEl.textContent='Impossible de charger le défi. Vérifie ta connexion puis réessaie.';
+  }
+ }
+}
 function close(){modal.classList.remove('show')}
 document.getElementById('easyBtn').addEventListener('click',()=>setMode('easy'));
 document.getElementById('hardBtn').addEventListener('click',()=>setMode('hard'));
