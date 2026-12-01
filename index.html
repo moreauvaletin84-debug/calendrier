@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#10251e">
+<title>Le Calendrier de l'Avent — 24 jours de défis</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700;800&display=swap');
+:root{--bg:#0b1c17;--panel:#142c24;--gold:#e9bd70;--cream:#fff3dc;--muted:#b9c9bd;--red:#a83c36;--green:#214d3b}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;color:var(--cream);font-family:'DM Sans',sans-serif;background:radial-gradient(ellipse at 50% -10%,#315744 0%,#142b22 42%,#091712 100%);overflow-x:hidden}
+body:before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.17;background-image:radial-gradient(#fff 1px,transparent 1px);background-size:42px 42px}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}.snow i{position:absolute;top:-15px;width:4px;height:4px;background:#fff;border-radius:50%;opacity:.65;animation:fall linear infinite}@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+header{max-width:1100px;margin:auto;padding:34px 22px 18px;display:flex;justify-content:space-between;align-items:center;gap:16px}
+.brand{font-weight:800;letter-spacing:.13em;font-size:.75rem;color:var(--gold)}.pill{border:1px solid #ffffff25;background:#ffffff0b;border-radius:99px;padding:9px 14px;color:var(--muted);font-size:.78rem}
+main{max-width:1000px;margin:auto;padding:30px 22px 70px;text-align:center}.eyebrow{color:var(--gold);letter-spacing:.25em;text-transform:uppercase;font-size:.72rem;font-weight:700}
+h1{font-family:'Playfair Display',serif;font-size:clamp(2.6rem,7vw,5.3rem);line-height:1.02;margin:15px 0 12px;font-weight:700;letter-spacing:-.04em}h1 span{color:var(--gold);font-style:italic}
+.subtitle{color:var(--muted);max-width:530px;margin:0 auto 28px;line-height:1.7;font-size:.98rem}
+.controls{display:flex;justify-content:center;align-items:center;gap:12px;flex-wrap:wrap;margin:25px 0 30px}
+.mode{border:1px solid #ffffff30;color:var(--cream);background:#ffffff0c;padding:11px 18px;border-radius:99px;font:700 .85rem 'DM Sans';cursor:pointer;transition:.2s}
+.mode.active{background:var(--gold);color:#1b251c;border-color:var(--gold);box-shadow:0 5px 25px #e9bd7030}.mode.hard.active{background:var(--red);border-color:var(--red);color:white;box-shadow:0 5px 25px #a83c3640}
+.progress-wrap{max-width:410px;margin:0 auto 30px;text-align:left}.progress-label{display:flex;justify-content:space-between;color:var(--muted);font-size:.75rem;margin-bottom:9px}.progress{height:6px;border-radius:20px;background:#ffffff17;overflow:hidden}.progress>div{height:100%;width:0;background:linear-gradient(90deg,var(--gold),#f6dfaa);border-radius:20px;transition:width .4s}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:13px;max-width:760px;margin:0 auto}
+.door{position:relative;min-height:125px;border:1px solid #ffffff20;border-radius:15px;background:linear-gradient(145deg,#28513d,#173628);color:var(--cream);cursor:pointer;overflow:hidden;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:7px;box-shadow:0 8px 18px #0002;transition:transform .2s,border-color .2s,filter .2s}
+.door:nth-child(3n){background:linear-gradient(145deg,#a84b42,#702e2b)}.door:nth-child(4n){background:linear-gradient(145deg,#b48a4d,#79572e)}
+.door:hover:not(:disabled){transform:translateY(-5px);border-color:var(--gold);filter:brightness(1.12)}.door:disabled{cursor:not-allowed;filter:saturate(.45);opacity:.7}
+.door .number{font:700 2.2rem 'Playfair Display',serif}.door .label{font-size:.65rem;letter-spacing:.13em;text-transform:uppercase;opacity:.8}.door .state{position:absolute;top:9px;right:11px;font-size:.75rem}.door.done{border-color:var(--gold);box-shadow:inset 0 0 0 1px #e9bd7060}.door.done .number{color:var(--gold)}
+.door.today{outline:2px solid var(--gold);outline-offset:3px}
+footer{color:#8fa79a;font-size:.75rem;margin-top:35px}
+.modal{position:fixed;inset:0;background:#06110edb;backdrop-filter:blur(8px);z-index:10;display:none;place-items:center;padding:20px}.modal.show{display:grid}.dialog{width:min(100%,480px);background:linear-gradient(145deg,#1d3d30,#10251e);border:1px solid #e9bd7060;border-radius:22px;padding:30px;text-align:center;box-shadow:0 25px 80px #0008;animation:pop .25s ease}@keyframes pop{from{transform:translateY(12px) scale(.97);opacity:0}to{transform:none;opacity:1}}
+.dialog .day{color:var(--gold);font-size:.75rem;letter-spacing:.2em;text-transform:uppercase;font-weight:700}.dialog h2{font:700 2rem 'Playfair Display',serif;margin:12px 0}.challenge{font-size:1.1rem;line-height:1.65;margin:18px 0 25px}.actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.action{border:0;border-radius:99px;padding:12px 20px;font-weight:800;cursor:pointer;background:var(--gold);color:#17251c}.action.secondary{background:#ffffff12;color:var(--cream);border:1px solid #ffffff25}
+@media(max-width:560px){header{padding-top:22px}.grid{grid-template-columns:repeat(3,1fr);gap:9px}.door{min-height:105px}.door .number{font-size:1.8rem}.door .label{font-size:.58rem}main{padding-top:24px}}
+@media(max-width:360px){.grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="snow" id="snow"></div>
+<header><div class="brand">✦ L'ATELIER DE NOËL</div><div class="pill">ÉDITION · DÉCEMBRE</div></header>
+<main>
+ <div class="eyebrow">Une surprise chaque jour</div>
+ <h1>Le calendrier<br><span>de l'Avent</span></h1>
+ <p class="subtitle">24 petites missions pour mettre un peu de magie dans ton mois de décembre. Ouvre une case et relève le défi du jour !</p>
+ <div class="controls">
+  <button class="mode active" id="easyBtn" type="button">☀️ Mode Easy</button>
+  <button class="mode" id="hardBtn" type="button">🔥 Mode Hard</button>
+ </div>
+ <div class="progress-wrap"><div class="progress-label"><span>TES DÉFIS TERMINÉS</span><strong id="count">0 / 24</strong></div><div class="progress"><div id="bar"></div></div></div>
+ <section class="grid" id="calendar" aria-label="Les 24 cases du calendrier"></section>
+ <footer>Fait avec ✦ pour patienter jusqu'à Noël</footer>
+</main>
+<div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+ <div class="dialog"><div class="day" id="modalDay">CASE 01</div><h2 id="modalTitle">Ton défi du jour</h2><p class="challenge" id="challenge"></p><div class="actions"><button class="action" id="doneBtn">Défi terminé ✓</button><button class="action secondary" id="closeBtn">Fermer</button></div></div>
+</div>
+<script>
+const easy = [
+"Fais un compliment sincère à quelqu'un.",
+"Trouve trois objets autour de toi qui sont rouges.",
+" fredonne un air de Noël pendant 10 secondes.",
+"Fais un dessin de bonhomme de neige en 30 secondes.",
+"Envoie un message gentil à une personne.",
+"Trouve cinq mots qui te font penser à l'hiver.",
+"Fais deviner un film de Noël sans parler.",
+"Prends une photo d'un détail qui te met de bonne humeur.",
+"Inventes un nom drôle pour un renne.",
+"Fais rire quelqu'un avec une blague.",
+"Écris un mini-haïku sur décembre.",
+"Tiens une pose de statue pendant 20 secondes.",
+"Trouve un objet qui commence par la lettre N.",
+"Imite le bruit d'une tempête de neige.",
+"Raconte ton meilleur souvenir de décembre.",
+"Fais une mini danse de victoire de 10 secondes.",
+"Décris Noël en trois emojis.",
+"Fais un avion en papier et donne-lui un nom.",
+"Trouve une rime avec le mot cadeau.",
+"Dis merci à quelqu'un pour quelque chose de précis.",
+"Imagine un nouveau parfum de chocolat chaud.",
+"Fais deviner une chanson en la sifflant.",
+"Crée un slogan pour le traîneau du Père Noël.",
+"Souhaite de belles fêtes à trois personnes."
+];
+const hard = [
+"Improviser une publicité de 30 secondes pour une chaussette de Noël.",
+"Faire deviner trois films de Noël en moins d'une minute, sans parler.",
+"Inventer une histoire de Noël avec les mots : pingouin, fusée et fromage.",
+"Faire un dessin de renne les yeux fermés en 45 secondes.",
+"Présenter la météo du pôle Nord comme un journaliste télé.",
+"Faire une déclaration dramatique à une tasse de chocolat chaud.",
+"Créer une chorégraphie de 20 secondes et lui donner un nom.",
+"Raconter une histoire en 5 phrases, chaque phrase doit rimer.",
+"Faire deviner cinq objets uniquement avec des bruitages.",
+"Improviser une chanson de Noël avec trois mots imposés.",
+"Faire un discours de 30 secondes pour devenir chef des lutins.",
+"Inventer un nouveau sport d'hiver et expliquer ses règles.",
+"Faire une imitation de trois personnages de Noël à la suite.",
+"Créer un slogan de 10 mots maximum pour sauver Noël.",
+"Raconter une aventure de renne en parlant très lentement.",
+"Faire un mini sketch où un cadeau refuse d'être emballé.",
+"Décrire un sapin sans utiliser les mots arbre, vert ou Noël.",
+"Inventer une recette de fête avec trois ingrédients imaginaires.",
+"Faire deviner une expression française en mime.",
+"Improviser une interview du Père Noël après sa tournée.",
+"Créer un rap de quatre lignes sur les vacances d'hiver.",
+"Faire un conte de 30 secondes avec un début, un problème et une fin.",
+"Parler pendant 20 secondes sans dire « euh ».",
+"Présenter le meilleur cadeau du monde comme dans une émission de télé-achat."
+];
+let mode='easy', selected=1;
+const done=JSON.parse(localStorage.getItem('avent-done')||'{}');
+const calendar=document.getElementById('calendar'),modal=document.getElementById('modal');
+const today=new Date(), isDec=today.getMonth()===11, maxDay=isDec?today.getDate():24;
+function render(){
+ calendar.innerHTML='';
+ for(let day=1;day<=24;day++){
+  const locked=day>maxDay, complete=!!done[mode+'-'+day];
+  const b=document.createElement('button');b.type='button';b.className='door'+(complete?' done':'')+(day===today.getDate()&&isDec?' today':'');b.disabled=locked;
+  b.innerHTML='<span class="state">'+(locked?'🔒':complete?'✓':'✦')+'</span><span class="number">'+String(day).padStart(2,'0')+'</span><span class="label">'+(locked?'Bientôt':complete?'Terminé':'Ouvrir la case')+'</span>';
+  b.addEventListener('click',()=>openDay(day));calendar.appendChild(b);
+ }
+ updateProgress();
+}
+function updateProgress(){const n=Array.from({length:24},(_,i)=>done[mode+'-'+(i+1)]?1:0).reduce((a,b)=>a+b,0);document.getElementById('count').textContent=n+' / 24';document.getElementById('bar').style.width=(n/24*100)+'%'}
+function openDay(day){selected=day;document.getElementById('modalDay').textContent='CASE '+String(day).padStart(2,'0')+' · MODE '+(mode==='easy'?'EASY':'HARD');document.getElementById('challenge').textContent=(mode==='easy'?easy:hard)[day-1];document.getElementById('modalTitle').textContent=done[mode+'-'+day]?'Bien joué !':'Ton défi du jour';document.getElementById('doneBtn').textContent=done[mode+'-'+day]?'Déjà terminé ✓':'Défi terminé ✓';modal.classList.add('show')}
+function close(){modal.classList.remove('show')}
+document.getElementById('easyBtn').addEventListener('click',()=>setMode('easy'));
+document.getElementById('hardBtn').addEventListener('click',()=>setMode('hard'));
+function setMode(m){mode=m;document.getElementById('easyBtn').classList.toggle('active',m==='easy');document.getElementById('hardBtn').classList.toggle('active',m==='hard');document.getElementById('hardBtn').classList.toggle('hard',m==='hard');render()}
+document.getElementById('closeBtn').addEventListener('click',close);
+document.getElementById('doneBtn').addEventListener('click',()=>{done[mode+'-'+selected]=true;localStorage.setItem('avent-done',JSON.stringify(done));render();close()});
+modal.addEventListener('click',e=>{if(e.target===modal)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+for(let i=0;i<32;i++){const flake=document.createElement('i');flake.style.left=Math.random()*100+'%';flake.style.animationDuration=(7+Math.random()*12)+'s';flake.style.animationDelay=(-Math.random()*15)+'s';flake.style.opacity=(.2+Math.random()*.6);document.getElementById('snow').appendChild(flake)}
+render();
+</script>
+</body></html>
